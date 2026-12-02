@@ -148,7 +148,7 @@ func (s *tlsServer) handle(c net.Conn) {
 		}
 	}
 	if u := s.getConfig(host); u != nil {
-		log.Info().Str("sni", host).Str("dst", u.Hostname()).Msg("Start dial.")
+		log.Debug().Str("sni", host).Str("dst", u.Hostname()).Msg("Start dial.")
 		var lc, rc net.Conn
 		var h2 bool
 		if u.Query().Get("h2") == "true" && u.Scheme == "tls" {
@@ -186,7 +186,7 @@ func (s *tlsServer) handle(c net.Conn) {
 			if h2 {
 				c.NextProtos = []string{"h2"}
 			}
-			log.Info().Str("sni", host).Str("dst", u.Hostname()).Msg("TLS handshake with client.")
+			log.Debug().Str("sni", host).Str("dst", u.Hostname()).Msg("TLS handshake with client.")
 			tc = tls.Server(cc, c)
 			cc.SetDeadline(time.Now().Add(15 * time.Second))
 			err := tc.Handshake()
@@ -218,7 +218,7 @@ func (s *tlsServer) handle(c net.Conn) {
 			}
 			defer rc.Close()
 		}
-		log.Info().Str("sni", host).Str("dst", u.Hostname()).Msg("Tunnel established.")
+		log.Debug().Str("sni", host).Str("dst", u.Hostname()).Msg("Tunnel established.")
 		s.pipe(lc, rc, cc.log)
 	}
 }

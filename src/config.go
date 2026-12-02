@@ -49,12 +49,12 @@ func (s *config) load(path string) *config {
 
 	s.logBuffer = (&logBuffer{}).init(s.LogBufferLen)
 
+	var output io.Writer = os.Stdout
+	level := zerolog.InfoLevel
 	if s.Debug {
-		zerolog.SetGlobalLevel(zerolog.DebugLevel)
-		consoleWriter := zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
-		s.logger = zerolog.New(io.MultiWriter(consoleWriter, s.logBuffer)).With().Timestamp().Logger()
-	} else {
-		s.logger = zerolog.New(io.MultiWriter(os.Stdout, s.logBuffer)).With().Timestamp().Logger()
+		output = zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}
+		level = zerolog.DebugLevel
 	}
+	s.logger = zerolog.New(io.MultiWriter(output, s.logBuffer)).Level(level).With().Timestamp().Logger()
 	return s
 }
